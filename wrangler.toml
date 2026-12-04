@@ -1,0 +1,6 @@
+# Cloudflare Pages is configured in the dashboard (see README): build command, output directory
+# and the KV binding `PAIRS`.
+# Do NOT add `pages_build_output_dir` here: Pages would then treat this file as the source of truth
+# and lock the dashboard's bindings, so the KV namespace id would have to be written into this file.
+name = "orbit-chat"
+compatibility_date = "2025-01-01"

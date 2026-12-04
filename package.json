@@ -1,0 +1,15 @@
+{
+  "name": "orbit-chat",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "pages:deploy": "npm run build && npx wrangler pages deploy dist --project-name orbit-chat"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}
