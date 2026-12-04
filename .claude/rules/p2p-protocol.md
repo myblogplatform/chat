@@ -19,7 +19,7 @@ paths:
 - Kelgan hamma narsa `src/lib/validate.js` (`cleanProfile`, `cleanMessage`) orqali qayta quriladi: uzunlik, `data:image/|audio/` bosh qismi, xona, id, vaqt.
 - Masofaviy xabar boshqa masofaviy qurilmaga uzatilmaydi; faqat o'zimizning (`from.uid === me.uid`) xabarlar tablar orqali uzatiladi.
 - Tezlik cheklovi (token bucket), `Peer.onmessage` da hajm/bo'lak chegaralari.
-- Shaxsiy xabar: `msg.to` = qabul qiluvchi `uid`. `toPeers(obj, only)` faqat shu qurilmaga yuboradi; `to` noto'g'ri bo'lsa xabar rad etiladi (ommaviyga aylanmaydi); `to` biz emasmiz va jo'natuvchi biz emasmiz bo'lsa ko'rsatilmaydi.
+- Shaxsiy xabar: `msg.to` = qabul qiluvchi `uid`. `toPeers(obj, only)` faqat shu qurilmaga yuboradi; `to` noto'g'ri bo'lsa xabar rad etiladi (ommaviyga aylanmaydi); `to` biz emasmiz va jo'natuvchi biz emasmiz bo'lsa ko'rsatilmaydi. O'z boshqa tabimizga ham yozish mumkin (`to` = o'z `uid`imiz): xabar brauzerdan chiqmaydi, chunki masofaviy qurilma bizning `uid`imizni ololmaydi.
 
 ## Chat ruletka
 - Xona: `#roulette`. Suhbat IndexedDB ga yozilmaydi. Notanishdan kelgan rasm bosilguncha xira.

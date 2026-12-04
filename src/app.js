@@ -183,7 +183,7 @@ export async function mountApp(root) {
       const live = p.self || p.e.kind === 'tab' || p.e.active;
       const where = p.self ? t('thisTab') : p.e.kind === 'tab' ? (same ? t('otherTab') : t('sameBrowser')) : live ? t('remoteDevice') : p.e.helloDone ? t('awaiting') : t('connecting');
       const about = genderText(p.info);
-      const canWrite = live && !p.self && !same && !!p.info.uid;
+      const canWrite = live && !p.self && !!p.info.uid; // also your own other tab: it never leaves this browser
       if (canWrite) names.set(p.info.uid, p.info.name);
       const chosen = canWrite && target?.uid === p.info.uid;
       return h('li', { class: (chosen ? 'sel ' : '') + (canWrite ? 'can' : ''), onclick: canWrite ? () => pickTarget(p.info) : null }, avatar(p.info), h('div', { class: 'pi' },
@@ -192,7 +192,7 @@ export async function mountApp(root) {
         canWrite ? h('button', { class: 'ibtn sm wr', type: 'button', title: t('writeTo', { name: p.info.name }), 'aria-pressed': String(chosen), onclick: (e) => { e.stopPropagation(); pickTarget(p.info); } }, ic('send')) : null,
         h('i', { class: `dot ${live ? 'on' : ''}` }));
     });
-    return { rows, online, others: list.filter((p) => !p.self && (p.e.kind === 'tab' || p.e.active) && p.info.uid && p.info.uid !== me.uid) };
+    return { rows, online, others: list.filter((p) => !p.self && (p.e.kind === 'tab' || p.e.active) && p.info.uid) };
   }
 
   function renderPeople() {
@@ -268,7 +268,7 @@ export async function mountApp(root) {
     const all = h('li', { class: 'can all' + (target ? '' : ' sel'), onclick: () => { setTarget(null); dlgEl?.close(); } },
       h('span', { class: 'av sm allav' }, ic('users')),
       h('div', { class: 'pi' }, h('b', {}, t('everyone')), h('small', {}, t('online', { n: online }))));
-    dlgList.replaceChildren(all, ...rows, ...(others.length ? [] : [h('li', { class: 'none' }, t('noOneElse'))]));
+    dlgList.replaceChildren(all, ...rows, ...(others.some((p) => p.info.uid !== me.uid) ? [] : [h('li', { class: 'none' }, t('noOneElse'))]));
   }
 
   function peopleDialog() {
