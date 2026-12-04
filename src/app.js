@@ -96,7 +96,7 @@ export async function mountApp(root) {
         h('button', { class: 'btn ghost wide', onclick: newRoom }, ic('plus'), t('newRoom'))),
     h('section', {}, h('h4', {}, ic('users'), t('people') + ' ', peopleCount), peopleList),
     isRoulette ? null : h('button', { class: 'btn wide', onclick: () => { location.hash = 'roulette'; } }, ic('shuffle'), t('roulette')),
-    isRoulette ? null : h('button', { class: 'btn wide', onclick: () => connectDialog() }, ic('devices'), t('connectDevice')),
+    isRoulette ? null : h('button', { class: 'btn primary wide', onclick: () => connectDialog() }, ic('devices'), t('connectDevice')),
     h('section', { class: 'card toggle' },
       h('div', {}, h('b', {}, t('acceptCalls')), h('small', {}, t('acceptCallsHint'))),
       acceptSwitch),
@@ -381,7 +381,10 @@ export async function mountApp(root) {
         h('div', { class: 'orb' }),
         h('h3', {}, isRoulette ? t('rouletteTitle') : t('emptyTitle')),
         h('p', {}, isRoulette ? t('rouletteText') : t('emptyText')),
-        isRoulette ? h('p', { class: 'hint' }, t('rouletteAge')) : null));
+        isRoulette ? h('p', { class: 'hint' }, t('rouletteAge')) : null,
+        isRoulette ? null : h('div', { class: 'eact' },
+          h('button', { class: 'btn primary', type: 'button', onclick: () => connectDialog() }, ic('devices'), t('connectDevice')),
+          h('button', { class: 'btn', type: 'button', onclick: () => { location.hash = 'roulette'; } }, ic('shuffle'), t('roulette')))));
       return;
     }
     messages.forEach((m, i) => feed.append(msgNode(m, messages[i - 1])));
