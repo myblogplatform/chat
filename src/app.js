@@ -16,6 +16,14 @@ const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
 const TITLE = 'Orbit — private chat';
 
+/** A heading whose letters rise in one after another. Plain text nodes only; the full text stays readable for screen readers. */
+function kinetic(text) {
+  let i = 0;
+  return h('h3', { class: 'kin', 'aria-label': text },
+    ...text.split(' ').map((word) => h('span', { class: 'w', 'aria-hidden': 'true' },
+      ...[...word].map((ch) => h('span', { class: 'c', style: `--i:${i++}` }, ch)))));
+}
+
 const ADJ = ['sun', 'star', 'dawn', 'cloud', 'sea', 'fire', 'wind', 'moon'];
 const NOUN = ['orbit', 'signal', 'comet', 'light', 'galaxy', 'horizon', 'wave', 'ship'];
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
@@ -147,7 +155,11 @@ export async function mountApp(root) {
   const scrim = h('div', { class: 'scrim', onclick: () => root.classList.remove('open') });
   const callLayer = h('div', { class: 'call-layer' });
   root.className = 'shell';
-  root.append(h('div', { class: 'backdrop' }), side, main, scrim);
+  root.append(
+    h('div', { class: 'backdrop', 'aria-hidden': 'true' }, // drifting light and two slow orbits
+      h('i', { class: 'blob b1' }), h('i', { class: 'blob b2' }), h('i', { class: 'blob b3' }),
+      h('i', { class: 'ring r1' }), h('i', { class: 'ring r2' })),
+    side, main, scrim);
   document.body.append(callLayer);
   const callUI = mountCall(callLayer, call, net, me, '#' + room);
   if (import.meta.env.DEV) window.__orbit = { net, call }; // dev-only handle for testing
@@ -202,6 +214,11 @@ export async function mountApp(root) {
       setTarget(null, false);
     }
     peopleCount.textContent = String(online);
+    if (onlineCount.textContent !== String(online)) { // the badge hops when someone arrives or leaves
+      onlineCount.classList.remove('bump');
+      void onlineCount.offsetWidth;
+      onlineCount.classList.add('bump');
+    }
     onlineCount.textContent = String(online);
     peopleList.replaceChildren(...rows);
     paintPeopleDialog();
@@ -379,7 +396,7 @@ export async function mountApp(root) {
     if (!messages.length) {
       feed.append(h('div', { class: 'empty' },
         h('div', { class: 'orb' }),
-        h('h3', {}, isRoulette ? t('rouletteTitle') : t('emptyTitle')),
+        kinetic(isRoulette ? t('rouletteTitle') : t('emptyTitle')),
         h('p', {}, isRoulette ? t('rouletteText') : t('emptyText')),
         isRoulette ? h('p', { class: 'hint' }, t('rouletteAge')) : null,
         isRoulette ? null : h('div', { class: 'eact' },

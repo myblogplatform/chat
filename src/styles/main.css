@@ -322,7 +322,7 @@ input[type='text']:focus { border-color: var(--accent); }
 @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @keyframes wave { 0%, 100% { height: 25%; } 50% { height: 100%; } }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
 /* ---------- responsive ---------- */
 @media (max-width: 860px) {
@@ -441,3 +441,117 @@ input[type='number']::-webkit-outer-spin-button, input[type='number']::-webkit-i
 .composer.locked .crow .ibtn, .composer.locked .crow .send { pointer-events: none; }
 .actions .ibtn:disabled { opacity: 0.4; pointer-events: none; }
 @media (max-width: 520px) { .rbar .seg { max-width: none; } .rbtns { width: 100%; } .rbtns .btn { flex: 1; } }
+
+/* ============================================================
+   MOTION — the interface moves like the name says: things orbit,
+   settle with a little spring, and answer every touch.
+   (Everything below is switched off by prefers-reduced-motion.)
+   ============================================================ */
+:root {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes ping { from { transform: scale(1); opacity: 0.7; } to { transform: scale(3.2); opacity: 0; } }
+@keyframes ripple { from { transform: scale(1); opacity: 0.75; } to { transform: scale(2.3); opacity: 0; } }
+@keyframes sheen { 0%, 55% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+@keyframes flow { to { background-position: -250% 0; } }
+@keyframes breathe { 50% { transform: scale(0.78); box-shadow: 0 0 0 9px rgba(255, 255, 255, 0.14); } }
+@keyframes msgInTheirs { from { opacity: 0; transform: translate(-18px, 14px) scale(0.84); } to { opacity: 1; transform: none; } }
+@keyframes msgInMine { from { opacity: 0; transform: translate(18px, 14px) scale(0.84); } to { opacity: 1; transform: none; } }
+@keyframes letterIn { from { opacity: 0; transform: translateY(0.9em) rotate(7deg) scale(0.5); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes dlgIn { from { opacity: 0; transform: translateY(26px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(22px) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes btnIn { from { opacity: 0; transform: scale(0.4) rotate(-35deg); } to { opacity: 1; transform: none; } }
+@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.7); } 100% { transform: scale(1); } }
+@keyframes drift1 { to { transform: translate3d(16vmax, 12vmax, 0) scale(1.18); } }
+@keyframes drift2 { to { transform: translate3d(-14vmax, -10vmax, 0) scale(1.12); } }
+@keyframes drift3 { to { transform: translate3d(-10vmax, 14vmax, 0) scale(0.85); } }
+
+/* living background: drifting light and two slow orbits */
+.backdrop { overflow: hidden; }
+.blob { position: absolute; border-radius: 50%; will-change: transform; }
+.b1 { width: 58vmax; height: 58vmax; left: -20vmax; top: -24vmax; background: radial-gradient(circle, rgba(124, 108, 255, 0.5), transparent 65%); animation: drift1 26s ease-in-out infinite alternate; }
+.b2 { width: 54vmax; height: 54vmax; right: -18vmax; bottom: -22vmax; background: radial-gradient(circle, rgba(34, 211, 238, 0.4), transparent 65%); animation: drift2 31s ease-in-out infinite alternate; }
+.b3 { width: 34vmax; height: 34vmax; right: 16vw; top: -12vmax; background: radial-gradient(circle, rgba(255, 84, 112, 0.26), transparent 65%); animation: drift3 37s ease-in-out infinite alternate; }
+.ring { position: absolute; border-radius: 50%; border: 1px solid rgba(124, 108, 255, 0.22); will-change: transform; }
+.ring::after {
+  content: ''; position: absolute; width: 10px; height: 10px; border-radius: 50%; top: -5px; left: 50%; margin-left: -5px;
+  background: var(--accent-2); box-shadow: 0 0 18px 4px rgba(34, 211, 238, 0.65);
+}
+.r1 { width: 72vmax; height: 72vmax; right: -32vmax; bottom: -36vmax; animation: spin 70s linear infinite; }
+.r2 { width: 44vmax; height: 44vmax; left: 4vmax; top: -24vmax; border-color: rgba(34, 211, 238, 0.2); animation: spin 48s linear infinite reverse; }
+.r2::after { background: var(--accent); box-shadow: 0 0 18px 4px rgba(124, 108, 255, 0.65); }
+[data-theme='light'] .blob { opacity: 0.7; }
+[data-theme='light'] .ring { border-color: rgba(79, 70, 229, 0.2); }
+
+/* brand: a small moon orbits the logo, the dot breathes, the name flows */
+.logo { position: relative; }
+.logo::after {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 0%, var(--accent-2) 0 2.5px, transparent 3.2px); animation: spin 5s linear infinite;
+}
+.logo i { animation: breathe 3.4s ease-in-out infinite; }
+.brand b {
+  background: linear-gradient(90deg, var(--text) 0%, var(--accent) 35%, var(--accent-2) 65%, var(--text) 100%); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: flow 9s linear infinite;
+}
+
+/* side panel: its parts arrive one after another */
+.side > * { animation: rise 0.7s var(--ease-out) backwards; animation-delay: calc(var(--n, 0) * 60ms + 80ms); }
+.side > :nth-child(1) { --n: 0; } .side > :nth-child(2) { --n: 1; } .side > :nth-child(3) { --n: 2; }
+.side > :nth-child(4) { --n: 3; } .side > :nth-child(5) { --n: 4; } .side > :nth-child(6) { --n: 5; }
+.side > :nth-child(7) { --n: 6; } .side > :nth-child(8) { --n: 7; } .side > :nth-child(9) { --n: 8; }
+.rooms li a, .people li { transition: background 0.15s, color 0.15s, transform 0.3s var(--spring); }
+.rooms li a:hover { transform: translateX(5px); }
+.people li.can:hover { transform: translateX(4px); }
+.dot { position: relative; }
+.dot.on::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--ok); animation: ping 2.2s ease-out infinite; }
+
+/* buttons answer the touch */
+.btn, .ibtn, .send, .switch { transition: transform 0.3s var(--spring), background 0.2s, color 0.2s, box-shadow 0.25s, filter 0.2s; }
+.btn:not(:disabled):hover { transform: translateY(-2px); }
+.ibtn:hover { transform: translateY(-1px); }
+.btn:not(:disabled):active, .ibtn:active, .send:active { transform: scale(0.9); transition-duration: 0.08s; }
+.btn.primary { position: relative; overflow: hidden; }
+.btn.primary:hover { box-shadow: 0 12px 30px rgba(79, 140, 255, 0.5); }
+.btn.primary::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-130%);
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.38) 50%, transparent 65%); animation: sheen 4.6s ease-in-out infinite 1.6s;
+}
+.send, .mic { animation: btnIn 0.45s var(--spring); }
+.bdg.bump { animation: bump 0.5s var(--spring); }
+.crow { transition: border-color 0.25s, box-shadow 0.3s; }
+.crow:focus-within { box-shadow: 0 0 0 4px rgba(124, 108, 255, 0.18), var(--shadow); }
+
+/* messages spring in from their side */
+.msg { animation: msgInTheirs 0.5s var(--spring) backwards; transform-origin: 0 100%; }
+.msg.mine { animation-name: msgInMine; transform-origin: 100% 100%; }
+.day span { animation: rise 0.5s var(--ease-out) backwards; }
+
+/* empty state: ripples, letters that rise, then the actions */
+.orb { position: relative; }
+.orb::before, .orb::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(124, 108, 255, 0.55); animation: ripple 3.4s var(--ease-out) infinite; }
+.orb::after { animation-delay: 1.7s; border-color: rgba(34, 211, 238, 0.5); }
+.empty h3 { font-size: clamp(22px, 5.5vw, 28px); letter-spacing: -0.02em; }
+.kin { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.3em; }
+.kin .w { display: inline-flex; }
+.kin .c { display: inline-block; animation: letterIn 0.75s var(--spring) backwards; animation-delay: calc(var(--i, 0) * 34ms + 160ms); }
+.empty p, .eact { animation: rise 0.7s var(--ease-out) backwards 0.7s; }
+
+/* dialogs and toasts */
+dialog[open] { animation: dlgIn 0.5s var(--spring); }
+dialog[open]::backdrop { animation: fadeIn 0.3s ease; }
+.toast { animation: toastIn 0.5s var(--spring); }
+
+/* theme change fades instead of snapping */
+html, body, .card, .bubble, .crow, .roomcode { transition: background-color 0.4s, color 0.4s, border-color 0.4s; }
+
+@media (max-width: 860px) {
+  .r2, .b3 { display: none; }
+  .side { transition-timing-function: var(--ease-out); transition-duration: 0.45s; }
+  .side > * { animation: none; }
+  .shell.open .side > * { animation: rise 0.55s var(--ease-out) backwards; animation-delay: calc(var(--n, 0) * 50ms + 140ms); }
+}
